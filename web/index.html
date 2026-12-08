@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="镜相 · 上传一张照片，分析人物的外貌、穿搭、色彩与气质，生成一份杂志式人物视觉手记。">
+  <title>镜相 · 人物视觉手记</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231e1c18'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f4efe5' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23b4472d'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="镜相">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="镜相首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v7.2M20.1 8.2l-6.3 3.8M17 19.4l-4-6.2M7 19.4l4-6.2M3.9 8.2l6.3 3.8"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>镜相</strong>
+        <em>PORTRAIT NOTES</em>
+      </span>
+    </a>
+    <div class="header-right">
+      <div class="engine-pill" id="enginePill" title="分析引擎状态">
+        <span class="dot"></span>
+        <span id="engineText">正在检查本地模型</span>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="分析设置" title="分析设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.5a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.1.37.32.7.6.96.3.25.68.4 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.64Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <span>视觉人物志</span><span class="rule"></span><span>VOL. 01</span>
+        </div>
+        <h1>看见衣着，<br><em>也看见人。</em></h1>
+      </div>
+      <div class="hero-side">
+        <p>上传一张照片，让「镜相」替你读完那些没说出口的细节——<strong>衣着、神态、色彩与气质</strong>，生成一份可以收藏的人物视觉手记。</p>
+        <div class="steps" aria-label="使用步骤">
+          <div class="step"><b>01</b><span>上传照片</span></div>
+          <div class="step"><b>02</b><span>视觉解析</span></div>
+          <div class="step"><b>03</b><span>生成手记</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="人物分析工作区">
+      <div class="visual-col">
+        <div class="image-stage" id="imageStage">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="上传人物照片">
+            <svg class="portrait-outline" viewBox="0 0 132 168" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+              <path d="M66 14c17.1 0 29 13.4 29 32.5 0 19.8-11.9 35.5-29 35.5S37 66.3 37 46.5C37 27.4 48.9 14 66 14Z"/>
+              <path d="M52 34c4-9 10-13 18-13 10 0 17 5 21 15M47 48c-2 12 1 21 6 28M85 48c2 12-1 21-6 28"/>
+              <path d="M55 62c3 3 7 5 11 5s8-2 11-5M58 82c2 3 5 4 8 4s6-1 8-4"/>
+              <path d="M66 97v17M66 114c-12 0-22 4-29 11-8 8-13 19-15 32h88c-2-13-7-24-15-32-7-7-17-11-29-11Z"/>
+              <path d="M27 30v-8h8M105 30v-8h-8M27 138v8h8M105 138v8h-8" opacity=".5"/>
+            </svg>
+            <p class="drop-title">把照片放在这里</p>
+            <p class="drop-sub">点击选择，或直接拖入 · JPG / PNG / WebP · ≤ 20MB</p>
+            <span class="upload-chip">
+              选择照片
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </span>
+          </div>
+
+          <img class="preview" id="preview" alt="待分析的人物照片" hidden>
+          <div class="scan" id="scan" hidden aria-hidden="true"></div>
+          <div class="image-overlay" id="imageOverlay" hidden>
+            <span id="fileName"></span>
+            <button class="ghost-light" id="changeBtn" type="button">更换照片</button>
+          </div>
+          <div class="image-badge" id="imageBadge">本地处理 · 照片不出设备</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+
+        <div class="controls" id="controls" hidden>
+          <div class="control-block">
+            <span class="control-label">观察重点</span>
+            <div class="segmented" id="focusGroup" role="group" aria-label="观察重点">
+              <button type="button" data-focus="balanced" class="active">综合</button>
+              <button type="button" data-focus="outfit">穿搭</button>
+              <button type="button" data-focus="presence">气质</button>
+            </div>
+          </div>
+          <button class="primary-btn" id="analyzeBtn" type="button">
+            <span>生成人物手记</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h11M9 4l4 4-4 4"/></svg>
+          </button>
+        </div>
+
+        <p class="privacy-line">
+          <span id="privacyText">照片仅在本机内存中处理，不会被保存或上传。</span>
+          <button type="button" id="privacyBtn">了解隐私与边界</button>
+        </p>
+
+        <div class="sample-row" id="sampleRow">
+          <span>没有照片？试试样片</span>
+          <button class="sample-btn" type="button" data-sample="assets/samples/editorial-woman.jpg" data-label="红黑街拍" title="红黑街拍">
+            <img src="assets/samples/editorial-woman.jpg" alt="红黑街拍样片">
+          </button>
+          <button class="sample-btn" type="button" data-sample="assets/samples/smart-casual-man.jpg" data-label="城市休闲" title="城市休闲">
+            <img src="assets/samples/smart-casual-man.jpg" alt="城市休闲样片">
+          </button>
+          <button class="sample-btn" type="button" data-sample="assets/samples/summer-girl.jpg" data-label="亮黄运动" title="亮黄运动">
+            <img src="assets/samples/summer-girl.jpg" alt="亮黄运动样片">
+          </button>
+        </div>
+      </div>
+
+      <div class="result-col" id="resultCol" aria-live="polite">
+        <!-- empty -->
+        <div class="state state-empty" id="emptyState">
+          <div class="empty-head">
+            <div>
+              <span class="empty-kicker">Your portrait, read closely</span>
+              <h2 class="empty-title">一张照片，<br>是一份未拆封的侧写。</h2>
+            </div>
+            <span class="empty-no" aria-hidden="true">01</span>
+          </div>
+          <p class="empty-lede">「镜相」会从四个维度阅读照片。它不做美丑评分，也不猜测身份，只把看得见的线索，写成具体、克制、有画面感的文字。</p>
+          <div class="dimension-grid">
+            <div class="dimension">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3c3.9 0 6.5 2.8 6.5 6.4 0 4.2-3 8.6-6.5 11.6-3.5-3-6.5-7.4-6.5-11.6C5.5 5.8 8.1 3 12 3Z"/><circle cx="12" cy="9.5" r="2.4"/><path d="M8.5 22h7"/></svg>
+              <h3>样貌</h3>
+              <p>脸型、发型、神态、体态与姿态，只描述可见特征。</p>
+            </div>
+            <div class="dimension">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 3h6l1.2 5.2c2.9 1 4.8 3.6 4.8 6.8v5H3v-5c0-3.2 1.9-5.8 4.8-6.8L9 3Z"/><path d="M8 11.5c1.2 1.2 2.5 1.8 4 1.8s2.8-.6 4-1.8"/></svg>
+              <h3>衣着</h3>
+              <p>单品、版型、材质质感、鞋包与配饰，逐一拆解。</p>
+            </div>
+            <div class="dimension">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5M20.5 12h-5M12 20.5v-5M3.5 12h5"/></svg>
+              <h3>色彩</h3>
+              <p>提取主色与点缀色，给出近似色值和配色关系。</p>
+            </div>
+            <div class="dimension">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3.5 20.5c0-4.4 3.6-8 8-8s8 3.6 8 8"/><path d="M12 12.5V9M8.5 7.5C9.5 5 11 3.5 12 3.5s2.5 1.5 3.5 4M6 10l2.4 2M18 10l-2.4 2"/><circle cx="12" cy="9" r="2.2"/></svg>
+              <h3>气质</h3>
+              <p>风格关键词、画面氛围，以及衣着与人的关系。</p>
+            </div>
+          </div>
+          <div class="quote-card">
+            <p>衣着是无声的自述。我们读到的不是标签，而是一个人选择如何出现在世界面前。</p>
+            <span>— 镜相 · 编辑手记</span>
+          </div>
+        </div>
+
+        <!-- loading -->
+        <div class="state state-loading" id="loadingState" hidden>
+          <div class="loading-head">
+            <div class="aperture" aria-hidden="true"></div>
+            <div>
+              <h2>正在读这张照片</h2>
+              <p id="loadingSub">Visual reading in progress</p>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta"><span id="progressLabel">构图与人物识别</span><b><span id="progressNum">0</span>%</b></div>
+            <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+          </div>
+          <div class="stage-list" id="stageList">
+            <div class="load-stage active" data-stage="0"><span class="marker"></span><span>构图与人物识别</span><span class="stage-time">01</span></div>
+            <div class="load-stage" data-stage="1"><span class="marker"></span><span>衣着与配饰解析</span><span class="stage-time">02</span></div>
+            <div class="load-stage" data-stage="2"><span class="marker"></span><span>色彩与风格归纳</span><span class="stage-time">03</span></div>
+            <div class="load-stage" data-stage="3"><span class="marker"></span><span>撰写人物手记</span><span class="stage-time">04</span></div>
+          </div>
+          <p class="loading-note" id="loadingNote">本地模型正在观察照片。首次分析约需 4–7 分钟（含模型唤醒），完整手记会写到约 2000 字。</p>
+          <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+
+        <!-- error -->
+        <div class="state state-error" id="errorState" hidden>
+          <div class="error-box">
+            <div class="error-mark">!</div>
+            <h2>这次没有读成。</h2>
+            <p id="errorMessage">分析过程中出现了一点问题。</p>
+            <div class="hint" id="errorHint"></div>
+            <button class="ghost-btn" type="button" id="errorRetry">再试一次</button>
+          </div>
+        </div>
+
+        <!-- result -->
+        <article class="state state-result" id="resultState" hidden>
+          <div class="result-head">
+            <div class="issue-line">
+              <span>分析手记</span>
+              <span class="sep"></span>
+              <span id="issueNo">№ 001</span>
+              <span class="date" id="resultDate"></span>
+            </div>
+            <h2 class="result-title" id="resultTitle"></h2>
+            <p class="result-summary" id="resultSummary"></p>
+            <div class="tag-row" id="resultTags"></div>
+          </div>
+          <div class="clarify-panel" id="clarifyPanel" hidden>
+            <div class="clarify-head">
+              <div>
+                <span class="clarify-kicker">需要你确认</span>
+                <h3>有一处衣着，我看得不够准</h3>
+              </div>
+              <span class="clarify-count" id="clarifyCount"></span>
+            </div>
+            <p class="clarify-lede">选一个更接近的答案，衣着拆解和完整手记会同步修正。不确定也可以先跳过。</p>
+            <div class="clarify-list" id="clarifyList"></div>
+            <div class="clarify-actions">
+              <button class="btn-solid" type="button" id="applyClarifications">确认并更新手记</button>
+              <button class="btn-text" type="button" id="skipClarifications">暂不确认</button>
+            </div>
+          </div>
+          <div class="people-tabs" id="peopleTabs" hidden></div>
+          <div class="person-view" id="personView"></div>
+          <div class="narrative-block">
+            <h3>完整手记 <span class="narrative-count" id="narrativeCount"></span></h3>
+            <div class="narrative" id="narrative"></div>
+            <div class="notes-block" id="notesBlock" hidden></div>
+          </div>
+          <div class="body-block" id="bodyBlock" hidden>
+            <div class="body-head">
+              <h3>身形手记 <span class="body-count" id="bodyCount"></span></h3>
+              <div class="body-actions">
+                <button class="ghost-btn" id="bodyBtn" type="button">生成身形手记</button>
+                <button class="ghost-btn body-adult" id="bodyAdultBtn" type="button">成人向版本</button>
+                <button class="ghost-btn body-adult" id="bodyEroticBtn" type="button">黄文</button>
+              </div>
+            </div>
+            <p class="body-hint" id="bodyHint">在人物手记之外，再读一遍身形比例、体态，以及衣物在身体上的落点。</p>
+            <div class="body-out" id="bodyOut" hidden></div>
+            <div class="plot-panel" id="plotPanel" hidden>
+              <h4>写你自己的剧情</h4>
+              <p>黄文已经生成完了。想要指定情节就写在这里，越具体越好；生成时会按你的剧情重写一篇约 10000 字的版本。</p>
+              <textarea id="plotInput" rows="3" maxlength="600" placeholder="例如：傍晚的球场只剩她一个人，他从背后靠近，把她按在水泥墙上……"></textarea>
+              <div class="plot-actions">
+                <button class="btn-solid" id="plotBtn" type="button">按这个剧情生成（约 10000 字）</button>
+              </div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="ghost-btn" type="button" id="copyBtn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5" y="5" width="8" height="8" rx="1"/><path d="M3 11V3h8"/></svg>
+              复制文字
+            </button>
+            <button class="ghost-btn" type="button" id="downloadBtn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M2.5 13.5h11"/></svg>
+              导出 Markdown
+            </button>
+            <span class="spacer"></span>
+            <button class="ghost-btn" type="button" id="againBtn">分析另一张</button>
+          </div>
+          <div class="result-meta" id="resultMeta"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-brand">镜相 · PORTRAIT NOTES</span>
+    <span>本地优先 · 照片不存储 · 分析结果仅供风格参考</span>
+    <span id="footerStatus">v1.0.0</span>
+  </footer>
+
+  <!-- settings -->
+  <div class="modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">分析设置</h2>
+          <p>Engine &amp; privacy</p>
+        </div>
+        <button class="modal-close" type="button" data-close="settingsModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="engine-choice" role="radiogroup" aria-label="分析引擎">
+          <label class="engine-card active" id="engineLocalCard">
+            <input type="radio" name="engine" value="local" checked>
+            <span class="check" aria-hidden="true"></span>
+            <strong>本地模型</strong>
+            <span>Qwen3-VL · 照片不出设备 · 免费无限次</span>
+          </label>
+          <label class="engine-card" id="engineApiCard">
+            <input type="radio" name="engine" value="api">
+            <span class="check" aria-hidden="true"></span>
+            <strong>在线 API</strong>
+            <span>OpenAI 兼容接口 · 适合低配电脑</span>
+          </label>
+        </div>
+        <div class="form-grid" id="apiFields" hidden>
+          <div class="field">
+            <label for="apiPreset">服务商预设</label>
+            <select id="apiPreset">
+              <option value="qwen">通义千问 · DashScope</option>
+              <option value="openai">OpenAI</option>
+              <option value="zhipu">智谱 GLM</option>
+              <option value="custom">自定义（OpenAI 兼容）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="apiBase">API 地址</label>
+            <input id="apiBase" type="url" placeholder="https://…/v1" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="apiModel">模型名称</label>
+              <input id="apiModel" type="text" placeholder="qwen-vl-max-latest" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="apiKey">API Key</label>
+              <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <span class="hint">密钥只保存在本机浏览器，并随分析请求发送到你填写的服务商；「镜相」不会存储或转发它。</span>
+          </div>
+        </div>
+        <div class="local-note" id="localNote">
+          <b>本地模式：</b>照片在本机显卡上分析，不经过网络。首次分析需要加载约 4GB 的视觉模型，请耐心等待。
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-text" type="button" data-close="settingsModal">取消</button>
+        <button class="btn-solid" type="button" id="saveSettings">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- privacy -->
+  <div class="modal" id="privacyModal" hidden role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="privacyTitle">隐私与边界</h2>
+          <p>What this app does — and does not do</p>
+        </div>
+        <button class="modal-close" type="button" data-close="privacyModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-list">
+          <div class="info-item">
+            <b>01</b>
+            <div><h3>照片不落盘</h3><p>图片只在内存中解码、缩放和分析，分析结束后即释放。服务端不保存原图，也不生成缩略图。</p></div>
+          </div>
+          <div class="info-item">
+            <b>02</b>
+            <div><h3>本地优先</h3><p>使用「本地模型」时，照片不会离开这台电脑。选择「在线 API」时，照片会发送到你填写的服务商，请先阅读对方的隐私条款。</p></div>
+          </div>
+          <div class="info-item">
+            <b>03</b>
+            <div><h3>不做身份识别</h3><p>「镜相」不会识别具体是谁，也不推测姓名、职业、民族、国籍、宗教、健康或性取向。年龄与性别只作为外观呈现的描述。</p></div>
+          </div>
+          <div class="info-item">
+            <b>04</b>
+            <div><h3>不做美丑评分</h3><p>分析关注衣着、色彩与气质，不给人打分、排名或贴价值标签。结果是一种观看方式，不是事实判决。</p></div>
+          </div>
+          <div class="info-item">
+            <b>05</b>
+            <div><h3>请先获得同意</h3><p>分析他人照片前，请确认你拥有照片或已获得对方同意。不要用本工具跟踪、骚扰或评价他人。</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-solid" type="button" data-close="privacyModal">我明白了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- consent for adult mode -->
+  <div class="modal" id="consentModal" hidden role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <div>
+          <h2 id="consentTitle">生成成人向内容</h2>
+          <p>Explicit body notes</p>
+        </div>
+        <button class="modal-close" type="button" data-close="consentModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="consent-copy">成人向 / 黄文会用直接、露骨的语言写完整情事：拟声词、前戏、进入、抽送、射精、余韵都会写到。成人向、黄文各约 5000 字，按你自拟剧情重写的版本约 10000 字（不少于 8000 字）。内容只在本机生成，不写入日志、不落盘；选择「在线 API」时会发送到你配置的服务商。</p>
+        <p class="consent-copy">请确认你已获得画面中人物的同意，并确认你希望继续。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-text" type="button" data-close="consentModal">取消</button>
+        <button class="btn-solid" type="button" id="consentYes">我确认，继续生成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="prompts.js"></script>
+<script src="direct.js"></script>
+<script src="app.js"></script>
+<script src="archive.js"></script>
+<script src="balance.js"></script>
+</body>
+</html>
