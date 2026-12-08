@@ -1,0 +1,114 @@
+name: ios-build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - "web/**"
+      - "scripts/**"
+      - ".github/workflows/ios.yml"
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          set -e
+          for f in ios/project.yml ios/PortraitNotes/Info.plist web/index.html web/mobile.css scripts/sync_web.py scripts/ascii_escape_web.py; do
+            if [ ! -f "$f" ]; then
+              echo "::error::missing $f - upload it to the repo root"
+              exit 1
+            fi
+          done
+          echo "all required files present"
+          ls -la
+          ls -la ios
+          ls -la web
+
+      - name: Generate web prompts (optional)
+        continue-on-error: true
+        run: python3 scripts/gen_web_prompts.py
+
+      - name: Sync web assets
+        run: |
+          set -e
+          python3 scripts/sync_web.py
+          ls -la ios/PortraitNotes/web | head -30
+
+      - name: Escape web assets to ASCII
+        run: |
+          set -e
+          python3 scripts/ascii_escape_web.py ios/PortraitNotes/web
+          f="ios/PortraitNotes/web/index.html"
+          if LC_ALL=C grep -q '[^ -~]' "$f"; then
+            echo "::error::$f still has non-ASCII bytes"
+            exit 1
+          fi
+          echo "index.html is pure ASCII"
+
+      - name: Install XcodeGen
+        run: |
+          set -e
+          brew install xcodegen || (brew update && brew install xcodegen)
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: |
+          set -e
+          cd ios
+          xcodegen generate
+          ls -la
+          test -d PortraitNotes.xcodeproj
+
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project PortraitNotes.xcodeproj \
+            -scheme PortraitNotes \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | tail -n 150
+
+      - name: Package IPA
+        run: |
+          set -e
+          cd ios
+          APP="build/Build/Products/Release-iphoneos/PortraitNotes.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::app bundle not found"
+            ls -la build/Build/Products/Release-iphoneos || true
+            exit 1
+          fi
+          rm -rf Payload PortraitNotes-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -rq PortraitNotes-unsigned.ipa Payload
+          ls -la PortraitNotes-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PortraitNotes-unsigned-ipa
+          path: ios/PortraitNotes-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
